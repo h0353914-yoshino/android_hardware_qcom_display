@@ -690,13 +690,18 @@ int32_t HWCSession::SetDisplayBrightness(hwc2_device_t *device, hwc2_display_t d
     return HWC2_ERROR_BAD_DISPLAY;
 
   // Clamp brightness
-  if (brightness < 0.0f)
-    brightness = 0.0f;
   if (brightness > 1.0f)
     brightness = 1.0f;
 
   constexpr int kPanelMax = 4095;
-  int level = static_cast<int>(brightness * kPanelMax + 0.5f);
+  // Negative means backlight off. 0.0 is the dimmest level: write at least 1,
+  // because level 0 makes the WLED driver disable the backlight module.
+  int level = 0;
+  if (brightness >= 0.0f) {
+    level = static_cast<int>(brightness * kPanelMax + 0.5f);
+    if (level < 1)
+      level = 1;
+  }
 
   auto hwc_display = hwc_session->hwc_display_[display];
   int ret = hwc_display->SetPanelBrightness(level);

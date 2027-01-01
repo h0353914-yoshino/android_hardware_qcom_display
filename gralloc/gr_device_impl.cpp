@@ -635,8 +635,13 @@ gralloc1_error_t GrallocImpl::LockBuffer(gralloc1_device_t *device, buffer_handl
     // return GRALLOC1_ERROR_BAD_VALUE;
   }
 
+  // Only invalidate on lock if the consumer reads with the CPU, as the stock
+  // libgralloc1 does. Legacy camera blobs lock 4K video buffers every frame.
+  bool cpu_read = cons_usage & (GRALLOC1_CONSUMER_USAGE_CPU_READ |
+                                GRALLOC1_CONSUMER_USAGE_CPU_READ_OFTEN);
   status = ToError(dev->buf_mgr_->LockBuffer(
-      hnd, ProducerUsageToBufferUsage(prod_usage) | ConsumerUsageToBufferUsage(cons_usage)));
+      hnd, ProducerUsageToBufferUsage(prod_usage) | ConsumerUsageToBufferUsage(cons_usage),
+      cpu_read));
   *out_data = reinterpret_cast<void *>(hnd->base);
 
   return status;

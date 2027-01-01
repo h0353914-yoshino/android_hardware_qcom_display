@@ -44,6 +44,7 @@ class BufferManager {
   Error RetainBuffer(private_handle_t const *hnd);
   Error ReleaseBuffer(private_handle_t const *hnd);
   Error LockBuffer(const private_handle_t *hnd, uint64_t usage);
+  Error LockBuffer(const private_handle_t *hnd, uint64_t usage, bool cpu_read);
   Error UnlockBuffer(const private_handle_t *hnd);
   Error Dump(std::ostringstream *os);
   Error ValidateBufferSize(private_handle_t const *hnd, BufferInfo info);

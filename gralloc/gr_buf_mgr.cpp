@@ -885,6 +885,10 @@ Error BufferManager::ReleaseBuffer(private_handle_t const *hnd) {
 }
 
 Error BufferManager::LockBuffer(const private_handle_t *hnd, uint64_t usage) {
+  return LockBuffer(hnd, usage, true);
+}
+
+Error BufferManager::LockBuffer(const private_handle_t *hnd, uint64_t usage, bool cpu_read) {
   std::lock_guard<std::mutex> lock(buffer_lock_);
   auto err = Error::NONE;
   ALOGD_IF(DEBUG, "LockBuffer buffer handle:%p id: %" PRIu64, hnd, hnd->id);
@@ -909,7 +913,7 @@ Error BufferManager::LockBuffer(const private_handle_t *hnd, uint64_t usage) {
   // only read/written in software.
 
   // todo use handle here
-  if (err == Error::NONE && (hnd->flags & private_handle_t::PRIV_FLAGS_USES_ION) &&
+  if (err == Error::NONE && cpu_read && (hnd->flags & private_handle_t::PRIV_FLAGS_USES_ION) &&
       (hnd->flags & private_handle_t::PRIV_FLAGS_CACHED)) {
     if (allocator_->CleanBuffer(reinterpret_cast<void *>(hnd->base), hnd->size, hnd->offset,
                                 buf->ion_handle_main, CACHE_INVALIDATE, hnd->fd)) {
